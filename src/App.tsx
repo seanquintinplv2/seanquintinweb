@@ -7,8 +7,9 @@ import Contact from './components/Contact'
 import Footer from './components/Footer'
 import HexagonalBackground from './components/HexagonalBackground'
 import Navbar from './components/Navbar'
+import { WebsiteLoader } from './components/WebsiteLoader'
 import { PageTransition } from './components/PageTransition'
-import { getAudioContext, loadClickSound, playButtonClickSound } from './utils/sound'
+import { loadClickSound, playButtonClickSound } from './utils/sound'
 
 type Page = 'home' | 'about' | 'projects' | 'contact'
 
@@ -19,7 +20,7 @@ function App() {
   const [transitionStage, setTransitionStage] = useState<'idle' | 'closing' | 'opening'>('opening')
   const [transitionVariant, setTransitionVariant] = useState<'about' | 'projects' | 'contact' | 'home-return'>('about')
   const [audioMuted, setAudioMuted] = useState(false)
-  const [audioLevel, setAudioLevel] = useState(0)
+  const [audioLevel] = useState(0)
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     if (typeof window === 'undefined') return 'dark'
     const saved = window.localStorage.getItem('theme')
@@ -27,12 +28,7 @@ function App() {
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
   })
   const transitionTimer = useRef<number | undefined>()
-  const audioRef = useRef<HTMLAudioElement | null>(null)
   const audioMutedRef = useRef(audioMuted)
-  const analyserRef = useRef<AnalyserNode | null>(null)
-  const sourceRef = useRef<MediaElementAudioSourceNode | null>(null)
-  const animationRef = useRef<number | null>(null)
-  const audioSrc = new URL('../assets/bgsound.mp3', import.meta.url).href
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -51,59 +47,8 @@ function App() {
   }, [activePage])
 
   useEffect(() => {
-    if (!audioRef.current) return
-
-    audioRef.current.muted = audioMuted
-    if (!audioMuted) {
-      audioRef.current.play().catch(() => {})
-    }
-  }, [audioMuted])
-
-  useEffect(() => {
     audioMutedRef.current = audioMuted
   }, [audioMuted])
-
-  useEffect(() => {
-    const audioEl = audioRef.current
-    if (!audioEl) return
-
-    const ctx = getAudioContext()
-    if (!ctx) return
-
-    if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => {})
-    }
-
-    if (!sourceRef.current) {
-      sourceRef.current = ctx.createMediaElementSource(audioEl)
-    }
-
-    if (!analyserRef.current) {
-      analyserRef.current = ctx.createAnalyser()
-      analyserRef.current.fftSize = 128
-      sourceRef.current.connect(analyserRef.current)
-      analyserRef.current.connect(ctx.destination)
-    }
-
-    const dataArray = new Uint8Array(analyserRef.current.frequencyBinCount)
-
-    const updateLevel = () => {
-      if (!analyserRef.current) return
-      analyserRef.current.getByteFrequencyData(dataArray)
-      const sum = dataArray.reduce((acc, value) => acc + value, 0)
-      const level = sum / dataArray.length / 255
-      setAudioLevel(level)
-      animationRef.current = window.requestAnimationFrame(updateLevel)
-    }
-
-    animationRef.current = window.requestAnimationFrame(updateLevel)
-
-    return () => {
-      if (animationRef.current !== null) {
-        window.cancelAnimationFrame(animationRef.current)
-      }
-    }
-  }, [])
 
   useEffect(() => {
     loadClickSound().catch(() => {})
@@ -118,14 +63,10 @@ function App() {
   }, [])
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setIntroComplete(true)
-      setPageReady(true)
+    if (introComplete) {
       setTransitionStage('idle')
-    }, 1400)
-
-    return () => window.clearTimeout(timer)
-  }, [])
+    }
+  }, [introComplete])
 
   useEffect(() => {
     if (transitionStage === 'idle') return
@@ -199,9 +140,15 @@ function App() {
   const barTwoClasses = `intro-bar ${barTwoDirection} ${barExtraClass} ${modeClass}`.trim()
 
   return (
-    <>
+    <WebsiteLoader
+      duration={2400}
+      label="Opening the website"
+      onReady={() => {
+        setIntroComplete(true)
+        setPageReady(true)
+      }}
+    >
       <HexagonalBackground />
-      <audio ref={audioRef} src={audioSrc} preload="auto" loop playsInline />
       <Navbar
         activePage={activePage}
         onNavigate={navigateTo}
@@ -229,7 +176,7 @@ function App() {
           {activePage !== 'home' && <Footer onNavigate={navigateTo} />}
         </AnimatePresence>
       </div>
-    </>
+    </WebsiteLoader>
   )
 }
 

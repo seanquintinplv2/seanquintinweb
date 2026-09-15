@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { createPortal } from 'react-dom'
+import { motion } from 'framer-motion'
 
 type Page = 'home' | 'about' | 'projects' | 'contact'
 
@@ -21,12 +21,26 @@ const navLinks: Array<{ name: string; page: Page }> = [
   { name: 'Contact', page: 'contact' },
 ]
 
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(false)
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    setReduced(mediaQuery.matches)
+    const handleChange = (event: MediaQueryListEvent) => setReduced(event.matches)
+    mediaQuery.addEventListener('change', handleChange)
+
+    return () => mediaQuery.removeEventListener('change', handleChange)
+  }, [])
+
+  return reduced
+}
+
 function Navbar({ activePage, onNavigate, theme, onToggleTheme, audioMuted, audioLevel, onToggleMute }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [hideNav, setHideNav] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const lastScrollY = useRef(0)
-  const [menuAnimating, setMenuAnimating] = useState(false)
 
   useEffect(() => {
     const handleScroll = () => {
@@ -60,152 +74,6 @@ function Navbar({ activePage, onNavigate, theme, onToggleTheme, audioMuted, audi
   const handleNavigate = (page: Page) => {
     setMenuOpen(false)
     onNavigate(page)
-  }
-
-  const openCloseDelay = 420
-
-  const toggleMenu = () => {
-    if (menuAnimating) return
-    setMenuAnimating(true)
-    setMenuOpen((current) => !current)
-    window.setTimeout(() => setMenuAnimating(false), openCloseDelay)
-  }
-
-  const closeMenu = () => {
-    if (menuAnimating) return
-    setMenuAnimating(true)
-    setMenuOpen(false)
-    window.setTimeout(() => setMenuAnimating(false), openCloseDelay)
-  }
-
-  useEffect(() => {
-    if (typeof document === 'undefined') return
-
-    const bodyElement = document.body
-
-    if (menuOpen) {
-      bodyElement.classList.add('modal-open')
-    } else {
-      bodyElement.classList.remove('modal-open')
-    }
-
-    return () => {
-      bodyElement.classList.remove('modal-open')
-    }
-  }, [menuOpen])
-
-  const MobileMenu = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
-    return (
-      <AnimatePresence>
-        {open && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.18 }}
-              className="fixed inset-0 z-[50000] bg-black/40"
-              onClick={onClose}
-              style={{ touchAction: 'manipulation' }}
-            />
-
-            <motion.div
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed top-0 right-0 z-[50001] w-full max-w-sm h-screen md:hidden flex flex-col bg-background/95 backdrop-blur-3xl shadow-[-40px_0_120px_rgba(0,0,0,0.35)] rounded-l-[2.5rem] overflow-y-auto"
-              onClick={(e) => e.stopPropagation()}
-              style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y', pointerEvents: 'auto' }}
-            >
-              <div className="relative flex h-full flex-col justify-between px-5 pt-4 pb-6">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-end">
-                    <motion.button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        onClose()
-                      }}
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-border/60 bg-surface/90 text-text transition hover:border-primary/50 hover:text-primary"
-                      aria-label="Close menu"
-                    >
-                      <X size={18} />
-                    </motion.button>
-                  </div>
-
-                  <nav className="mt-2">
-                    <ul className="space-y-3">
-                      {navLinks.map((link) => (
-                        <li key={link.name}>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              onClose()
-                              handleNavigate(link.page)
-                            }}
-                            className={`w-full rounded-3xl border px-5 py-4 text-left text-sm font-semibold ${
-                              activePage === link.page
-                                ? 'border-primary/30 bg-primary/15 text-primary'
-                                : 'border-border/60 bg-surface/90 text-text-secondary'
-                            }`}
-                          >
-                            {link.name}
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </nav>
-                </div>
-
-                <div className="grid gap-3">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      onToggleTheme()
-                    }}
-                    className="group flex items-center gap-3 rounded-3xl border border-border/60 bg-surface/90 px-4 py-4 text-sm font-semibold text-text"
-                  >
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                      {theme === 'dark' ? (
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="h-5 w-5 fill-current">
-                          <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79Z" />
-                        </svg>
-                      ) : (
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="h-5 w-5 fill-current">
-                          <path d="M12 2v2m0 16v2m10-10h-2M4 12H2m15.36-7.36-1.42 1.42M7.05 16.95l-1.42 1.42M19.78 16.95l-1.42-1.42M7.05 7.05 5.64 5.64M12 6a6 6 0 100 12 6 6 0 000-12Z" />
-                        </svg>
-                      )}
-                    </span>
-                    <span>Night mode</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      onToggleMute()
-                    }}
-                    className="group flex items-center gap-3 rounded-3xl border border-border/60 bg-surface/90 px-4 py-4 text-sm font-semibold text-text"
-                    aria-label={audioMuted ? 'Unmute audio' : 'Mute audio'}
-                    style={{ touchAction: 'manipulation' }}
-                  >
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                      <SoundBarIcon level={audioLevel} />
-                    </span>
-                    <span>{audioMuted ? 'Unmute audio' : 'Mute audio'}</span>
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-    )
   }
 
   if (activePage === 'home') {
@@ -330,59 +198,208 @@ function Navbar({ activePage, onNavigate, theme, onToggleTheme, audioMuted, audi
             <SoundBarIcon level={audioLevel} />
           </motion.button>
 
-          {/* Mobile Menu Toggle */}
-          {(activePage as Page) !== 'home' && (
-            <motion.button
-              type="button"
-              onClick={toggleMenu}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault()
-                    toggleMenu()
-                  }
-                }}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="inline-flex h-9 sm:h-11 w-9 sm:w-11 items-center justify-center rounded-full border border-border bg-surface text-text transition hover:border-primary hover:text-primary md:hidden"
-                aria-label="Toggle menu"
-                aria-expanded={menuOpen}
-                style={{ touchAction: 'manipulation', pointerEvents: 'auto' }}
-              >
-              <AnimatePresence mode="wait">
-                {menuOpen ? (
-                  <motion.div
-                    key="close"
-                    initial={{ rotate: -90, opacity: 0 }}
-                    animate={{ rotate: 0, opacity: 1 }}
-                    exit={{ rotate: 90, opacity: 0 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    <X size={20} />
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="menu"
-                    initial={{ rotate: 90, opacity: 0 }}
-                    animate={{ rotate: 0, opacity: 1 }}
-                    exit={{ rotate: -90, opacity: 0 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    <Menu size={20} />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </motion.button>
-          )}
         </div>
       </div>
 
-      {/* Mobile Menu (replaced by simpler, reliable MobileMenu) */}
-      <MobileMenu open={menuOpen && (activePage as Page) !== 'home'} onClose={closeMenu} />
+      <IslandNav
+        open={menuOpen}
+        activePage={activePage}
+        onToggle={() => setMenuOpen((current) => !current)}
+        onClose={() => setMenuOpen(false)}
+        onNavigate={handleNavigate}
+        theme={theme}
+        onToggleTheme={onToggleTheme}
+        audioMuted={audioMuted}
+        audioLevel={audioLevel}
+        onToggleMute={onToggleMute}
+      />
     </motion.nav>
   )
 }
 
 export default Navbar
+
+function IslandNav({
+  open,
+  activePage,
+  onToggle,
+  onClose,
+  onNavigate,
+  theme,
+  onToggleTheme,
+  audioMuted,
+  audioLevel,
+  onToggleMute,
+}: {
+  open: boolean
+  activePage: Page
+  onToggle: () => void
+  onClose: () => void
+  onNavigate: (page: Page) => void
+  theme: 'dark' | 'light'
+  onToggleTheme: () => void
+  audioMuted: boolean
+  audioLevel: number
+  onToggleMute: () => void
+}) {
+  const reduced = usePrefersReducedMotion()
+  const islandRef = useRef<HTMLDivElement | null>(null)
+
+  const close = useCallback(() => onClose(), [onClose])
+
+  useEffect(() => {
+    if (!open) return
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Node
+      if (islandRef.current && !islandRef.current.contains(target)) {
+        close()
+      }
+    }
+    const frame = window.requestAnimationFrame(() => {
+      document.addEventListener('pointerdown', handlePointerDown)
+    })
+
+    return () => {
+      window.cancelAnimationFrame(frame)
+      document.removeEventListener('pointerdown', handlePointerDown)
+    }
+  }, [open, close])
+
+  useEffect(() => {
+    if (!open) return
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') close()
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [open, close])
+
+  if (typeof document === 'undefined') return null
+
+  return createPortal(
+    <div
+      ref={islandRef}
+      className="fixed bottom-5 left-0 right-0 z-[10001] flex justify-center px-4 md:hidden"
+      style={{
+        pointerEvents: 'none',
+        paddingBottom: 'env(safe-area-inset-bottom)',
+      }}
+    >
+      <nav
+        aria-label="Mobile navigation"
+        aria-expanded={open}
+        style={{
+          pointerEvents: 'auto',
+          width: open ? 220 : 150,
+          height: open ? 300 : 48,
+          overflow: 'hidden',
+          border: '1px solid rgb(var(--color-border))',
+          borderRadius: open ? 20 : 999,
+          background: 'rgb(var(--color-bg-secondary) / 0.96)',
+          boxShadow: '0 10px 28px rgba(0,0,0,0.5)',
+          transition: reduced
+            ? 'none'
+            : 'width 380ms cubic-bezier(.34,1.4,.4,1), height 380ms cubic-bezier(.34,1.4,.4,1), border-radius 380ms ease',
+        }}
+      >
+        {!open ? (
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-expanded={false}
+            aria-label={`Open navigation, current page: ${navLinks.find((link) => link.page === activePage)?.name ?? 'Home'}`}
+            style={{
+              width: '100%',
+              height: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              border: 0,
+              background: 'transparent',
+              color: 'rgb(var(--color-text))',
+              cursor: 'pointer',
+              font: '500 14px Inter, sans-serif',
+            }}
+          >
+            <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'rgb(var(--color-primary))' }} />
+            {navLinks.find((link) => link.page === activePage)?.name ?? 'Home'}
+          </button>
+        ) : (
+          <ul style={{ listStyle: 'none', margin: 0, padding: 6 }}>
+            {navLinks.map((link, index) => {
+              const isActive = link.page === activePage
+              return (
+                <li key={link.name}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      close()
+                      onNavigate(link.page)
+                    }}
+                    style={{
+                      width: '100%',
+                      height: 44,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      padding: '0 12px',
+                      border: 0,
+                      borderRadius: 12,
+                      background: isActive ? 'rgba(var(--color-text), 0.06)' : 'transparent',
+                      color: isActive ? 'rgb(var(--color-text))' : 'rgb(var(--color-text-secondary))',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                      font: `${isActive ? 600 : 400} 15px Inter, sans-serif`,
+                      opacity: open ? 1 : 0,
+                      transform: open ? 'translateY(0)' : 'translateY(6px)',
+                      transition: reduced
+                        ? 'none'
+                        : `opacity 240ms ease ${index * 40 + 100}ms, transform 240ms ease ${index * 40 + 100}ms`,
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: 6,
+                        height: 6,
+                        flexShrink: 0,
+                        borderRadius: '50%',
+                        background: isActive ? 'rgb(var(--color-primary))' : 'transparent',
+                        border: isActive ? 'none' : '1px solid rgb(var(--color-border-light))',
+                      }}
+                    />
+                    {link.name}
+                  </button>
+                </li>
+              )
+            })}
+            <li style={{ display: 'flex', gap: 6, padding: '8px 6px 2px' }}>
+              <button type="button" onClick={onToggleTheme} aria-label="Toggle theme" style={islandActionStyle}>
+                {theme === 'dark' ? '☾' : '☀'}
+              </button>
+              <button type="button" onClick={onToggleMute} aria-label={audioMuted ? 'Unmute audio' : 'Mute audio'} style={islandActionStyle}>
+                <SoundBarIcon level={audioLevel} />
+              </button>
+            </li>
+          </ul>
+        )}
+      </nav>
+    </div>,
+    document.body,
+  )
+}
+
+const islandActionStyle: CSSProperties = {
+  flex: 1,
+  height: 32,
+  border: '1px solid rgb(var(--color-border))',
+  borderRadius: 10,
+  background: 'rgb(var(--color-surface))',
+  color: 'rgb(var(--color-text))',
+  cursor: 'pointer',
+}
 
 const SoundBarIcon = ({ level }: { level: number }) => {
   const baseHeights = [0.26, 0.55, 0.40, 0.72]

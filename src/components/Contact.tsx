@@ -53,7 +53,7 @@ function Contact() {
                 <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-background text-2xl">📍</span>
                 <div>
                   <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted mb-1">Location</h4>
-                  <span className="text-text">Philippines</span>
+                  <span className="text-text">Baesa, Caloocan City, Philippines</span>
                 </div>
               </div>
             </div>

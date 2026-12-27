@@ -1034,14 +1034,17 @@
   }
 
   .sq-resume__page {
-    padding: 10px;
+    padding: 4px;
   }
 
   .sq-resume__page img {
     max-height: 600px;
   }
 
-  .sq-resume__page iframe { height: 62vh; }
+  .sq-resume__page iframe {
+    width: 100%;
+    height: calc(129.4vw - 87.992px);
+  }
   .sq-resume-dialog__document iframe { height: 70vh; }
 
   .sq-card--closing {

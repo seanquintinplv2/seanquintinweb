@@ -276,7 +276,7 @@ function About({ onNavigate }: AboutProps) {
                 <span>PDF · 2 PAGES</span>
               </div>
               <div className="sq-resume__page">
-                <iframe src={`${resumeAsset.pdf}#toolbar=0&navpanes=0`} title="Sean Quintin De Guzman's current résumé" />
+                <iframe src={`${resumeAsset.pdf}#toolbar=0&navpanes=0&view=FitH`} title="Sean Quintin De Guzman's current résumé" />
                 <span>PDF / CURRENT</span>
               </div>
             </div>

@@ -121,6 +121,11 @@ html {
   color-scheme: light;
 }
 
+:root[data-theme='light'] .text-primary,
+:root[data-theme='light'] .hover\:text-primary:hover {
+  color: #74591d;
+}
+
 html, body, #root {
   min-height: 100%;
 }

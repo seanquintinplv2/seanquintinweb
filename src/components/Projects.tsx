@@ -485,7 +485,7 @@ const projectModalStyles = `
     border: 0;
     border-radius: 50%;
     background: rgba(12, 11, 9, 0.72);
-    color: var(--text);
+    color: #f8f5ee;
     cursor: pointer;
     backdrop-filter: blur(6px);
   }
@@ -495,7 +495,7 @@ const projectModalStyles = `
   }
 
   .pm-topline { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
-  .pm-counter { color: #7f7a70; font: 8px "DM Mono", ui-monospace, monospace; letter-spacing: .12em; white-space: nowrap; }
+  .pm-counter { color: var(--muted); font: 8px "DM Mono", ui-monospace, monospace; letter-spacing: .12em; white-space: nowrap; }
 
   .pm-kind {
     display: inline-flex;
@@ -624,6 +624,11 @@ const projectModalStyles = `
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+
+  :root[data-theme='light'] .pm-kind,
+  :root[data-theme='light'] .pm-round:hover {
+    color: #74591d;
   }
 
   @media (min-width: 900px) {

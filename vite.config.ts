@@ -3,6 +3,11 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
+  optimizeDeps: {
+    entries: ['intro-preview.html'],
+    include: ['react', 'react-dom/client'],
+    noDiscovery: true,
+  },
   build: {
     rollupOptions: {
       input: {
@@ -10,8 +15,5 @@ export default defineConfig({
         introPreview: 'intro-preview.html',
       },
     },
-  },
-  server: {
-    host: '0.0.0.0',
   },
 })

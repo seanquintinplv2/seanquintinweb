@@ -40,10 +40,18 @@ function App() {
   }, [theme])
 
   useEffect(() => {
-    document.body.style.overflow = activePage === 'home' ? 'hidden' : 'auto'
-    document.documentElement.style.overflow = activePage === 'home' ? 'hidden' : 'auto'
+    const compactViewport = window.matchMedia('(max-width: 600px)')
+    const syncPageOverflow = () => {
+      const lockScroll = activePage === 'home' && !compactViewport.matches
+      document.body.style.overflow = lockScroll ? 'hidden' : 'auto'
+      document.documentElement.style.overflow = lockScroll ? 'hidden' : 'auto'
+    }
+
+    syncPageOverflow()
+    compactViewport.addEventListener('change', syncPageOverflow)
 
     return () => {
+      compactViewport.removeEventListener('change', syncPageOverflow)
       document.body.style.overflow = 'auto'
       document.documentElement.style.overflow = 'auto'
     }

@@ -249,7 +249,7 @@
 .sq-button--light {
   padding: 0 18px;
   background: var(--sq-ink);
-  color: #111212 !important;
+  color: var(--sq-bg) !important;
 }
 
 .sq-button--light:hover {
@@ -753,7 +753,7 @@
   justify-content: space-between;
   gap: 10px;
   border-bottom: 1px solid var(--sq-line);
-  color: #d7d5cd;
+  color: var(--sq-ink);
   font-size: 11px;
   text-decoration: none;
   transition: color 180ms ease, padding 180ms ease;
@@ -1121,6 +1121,7 @@
 /* Paper stays paper; the surrounding résumé controls follow the site theme. */
 :root[data-theme='light'] .sq-about {
   --sq-line: rgb(var(--color-border) / .9);
+  --sq-accent: #80621f;
 }
 :root[data-theme='light'] .sq-about__lede,
 :root[data-theme='light'] .sq-status,

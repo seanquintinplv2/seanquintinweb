@@ -65,6 +65,49 @@
 .project-card__tags span { padding: 5px 9px; border: 1px solid rgb(var(--color-border)); border-radius: 999px; background: rgb(var(--color-surface)); color: rgb(var(--color-text-secondary)); font: 9px 'DM Sans', system-ui, sans-serif; }
 .projects-grid > .project-card { transform-origin: center; }
 
+:root[data-theme='light'] .projects-eyebrow,
+:root[data-theme='light'] .projects-heading h2 em,
+:root[data-theme='light'] .project-card__title-row > span {
+  color: #80621f;
+}
+
+:root[data-theme='light'] .projects-heading__index {
+  border-left-color: rgb(var(--color-border));
+  color: rgb(var(--color-text-secondary));
+}
+
+:root[data-theme='light'] .projects-heading__index strong {
+  color: rgb(var(--color-text));
+}
+
+:root[data-theme='light'] .projects-toolbar {
+  border-color: rgb(var(--color-border));
+}
+
+:root[data-theme='light'] .projects-filter,
+:root[data-theme='light'] .projects-result-count {
+  color: rgb(var(--color-text-secondary));
+}
+
+:root[data-theme='light'] .projects-filter span {
+  color: rgb(var(--color-text-muted));
+}
+
+:root[data-theme='light'] .projects-filter:hover,
+:root[data-theme='light'] .projects-filter:focus-visible {
+  color: rgb(var(--color-text));
+}
+
+:root[data-theme='light'] .projects-filter.is-active {
+  border-color: rgb(var(--color-primary) / .58);
+  background: rgb(var(--color-primary) / .16);
+  color: #4a3512;
+}
+
+:root[data-theme='light'] .projects-filter.is-active span {
+  color: #80621f;
+}
+
 @media (max-width: 900px) {
   .projects-shell { width: min(100% - 48px, 720px); }
   .projects-heading { gap: 26px; }

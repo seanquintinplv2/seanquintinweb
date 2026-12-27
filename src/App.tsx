@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
-import Hero from './components/Hero'
+import HomeIntroPreview from './components/HomeIntroPreview'
 import About from './components/About'
 import Projects from './components/Projects'
 import Contact from './components/Contact'
@@ -9,18 +9,22 @@ import HexagonalBackground from './components/HexagonalBackground'
 import Navbar from './components/Navbar'
 import { WebsiteLoader } from './components/WebsiteLoader'
 import { PageTransition } from './components/PageTransition'
+import PenCursor from './components/PenCursor'
 import { loadClickSound, playButtonClickSound } from './utils/sound'
 
 type Page = 'home' | 'about' | 'projects' | 'contact'
 
+function getPageFromLocation(): Page {
+  const page = new URLSearchParams(window.location.search).get('page')
+  return page === 'about' || page === 'projects' || page === 'contact' ? page : 'home'
+}
+
 function App() {
   const [introComplete, setIntroComplete] = useState(false)
-  const [activePage, setActivePage] = useState<Page>('home')
+  const [activePage, setActivePage] = useState<Page>(getPageFromLocation)
   const [pageReady, setPageReady] = useState(false)
   const [transitionStage, setTransitionStage] = useState<'idle' | 'closing' | 'opening'>('opening')
   const [transitionVariant, setTransitionVariant] = useState<'about' | 'projects' | 'contact' | 'home-return'>('about')
-  const [audioMuted, setAudioMuted] = useState(false)
-  const [audioLevel] = useState(0)
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     if (typeof window === 'undefined') return 'dark'
     const saved = window.localStorage.getItem('theme')
@@ -28,7 +32,6 @@ function App() {
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
   })
   const transitionTimer = useRef<number | undefined>()
-  const audioMutedRef = useRef(audioMuted)
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -47,16 +50,9 @@ function App() {
   }, [activePage])
 
   useEffect(() => {
-    audioMutedRef.current = audioMuted
-  }, [audioMuted])
-
-  useEffect(() => {
     loadClickSound().catch(() => {})
 
-    const handleButtonClick = () => {
-      if (audioMutedRef.current) return
-      void playButtonClickSound()
-    }
+    const handleButtonClick = () => void playButtonClickSound()
 
     document.addEventListener('click', handleButtonClick)
     return () => document.removeEventListener('click', handleButtonClick)
@@ -80,12 +76,16 @@ function App() {
 
   const navigateTo = (page: Page) => {
     if (transitionStage === 'closing') return
+    const nextUrl = page === 'home' ? '/' : `/?page=${page}`
+    window.history.replaceState(null, '', nextUrl)
     if (page === activePage) {
       if (page === 'home') {
         scrollToHome()
       }
       return
     }
+
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
 
     const goingHome = page === 'home'
 
@@ -126,7 +126,7 @@ function App() {
         return <Contact />
       case 'home':
       default:
-        return <Hero onNavigate={navigateTo} />
+        return <HomeIntroPreview onNavigate={navigateTo} theme={theme} onToggleTheme={toggleTheme} />
     }
   }
 
@@ -148,15 +148,13 @@ function App() {
         setPageReady(true)
       }}
     >
-      <HexagonalBackground />
+      <PenCursor />
+      {activePage !== 'home' && <HexagonalBackground />}
       <Navbar
         activePage={activePage}
         onNavigate={navigateTo}
         theme={theme}
         onToggleTheme={toggleTheme}
-        audioMuted={audioMuted}
-        onToggleMute={() => setAudioMuted((current) => !current)}
-        audioLevel={audioLevel}
       />
       {showIntroOverlay && (
         <div className="intro-overlay">

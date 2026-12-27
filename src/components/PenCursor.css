@@ -1,0 +1,12 @@
+.pen-cursor__trail {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .pen-cursor__trail { display: none; }
+}

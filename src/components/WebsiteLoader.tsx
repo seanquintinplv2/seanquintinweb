@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import './WebsiteLoader.css'
 
 export type WebsiteLoaderProps = {
   children?: React.ReactNode
@@ -14,216 +15,87 @@ function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState(false)
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) {
-      return
-    }
-
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-    setReduced(mediaQuery.matches)
-
-    const handler = (event: MediaQueryListEvent) => setReduced(event.matches)
-    mediaQuery.addEventListener('change', handler)
-
-    return () => mediaQuery.removeEventListener('change', handler)
+    if (!window.matchMedia) return
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+    setReduced(query.matches)
+    const handleChange = (event: MediaQueryListEvent) => setReduced(event.matches)
+    query.addEventListener('change', handleChange)
+    return () => query.removeEventListener('change', handleChange)
   }, [])
 
   return reduced
 }
 
-function segment(value: number, from: number, to: number) {
-  if (to === from) return 0
-  return Math.max(0, Math.min(1, (value - from) / (to - from)))
-}
-
-const FRAME_W = 240
-const FRAME_H = 148
-const FRAME_PERIMETER = 2 * (FRAME_W + FRAME_H)
-
 export function WebsiteLoader({
   children,
-  duration = 2300,
+  duration = 3000,
   progress: controlledProgress,
-  label = 'Loading',
+  label = 'Loading the next level',
   onReady,
   className = '',
 }: WebsiteLoaderProps) {
   const reduced = usePrefersReducedMotion()
   const [autoProgress, setAutoProgress] = useState(0)
-  const [zooming, setZooming] = useState(false)
+  const [exiting, setExiting] = useState(false)
   const [hidden, setHidden] = useState(false)
   const rafRef = useRef<number | null>(null)
   const startRef = useRef<number | null>(null)
-
   const isControlled = typeof controlledProgress === 'number'
   const rawProgress = isControlled ? controlledProgress : autoProgress
-  const clampedProgress = Math.min(Math.max(rawProgress, 0), 1)
+  const clampedProgress = Math.max(0, Math.min(rawProgress, 1))
   const percent = Math.round(clampedProgress * 100)
-
-  const frameDraw = segment(clampedProgress, 0, 0.45)
-  const dotsIn = segment(clampedProgress, 0.4, 0.5)
-  const lineOne = segment(clampedProgress, 0.5, 0.68)
-  const lineTwo = segment(clampedProgress, 0.63, 0.82)
-  const lineThree = segment(clampedProgress, 0.76, 0.96)
 
   useEffect(() => {
     if (isControlled) return
-
-    function tick(timestamp: number) {
-      if (startRef.current === null) {
-        startRef.current = timestamp
-      }
-
-      const elapsed = timestamp - startRef.current
-      const nextProgress = Math.min(elapsed / duration, 1)
-      setAutoProgress(nextProgress)
-
-      if (nextProgress < 1) {
-        rafRef.current = window.requestAnimationFrame(tick)
-      }
+    const tick = (timestamp: number) => {
+      if (startRef.current === null) startRef.current = timestamp
+      const next = Math.min((timestamp - startRef.current) / duration, 1)
+      setAutoProgress(next)
+      if (next < 1) rafRef.current = window.requestAnimationFrame(tick)
     }
-
     rafRef.current = window.requestAnimationFrame(tick)
-
     return () => {
-      if (rafRef.current !== null) {
-        window.cancelAnimationFrame(rafRef.current)
-      }
+      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current)
     }
   }, [duration, isControlled])
 
   useEffect(() => {
-    if (clampedProgress >= 1 && !zooming) {
-      const timeout = window.setTimeout(() => setZooming(true), reduced ? 0 : 320)
-      return () => window.clearTimeout(timeout)
-    }
-  }, [clampedProgress, zooming, reduced])
+    if (clampedProgress < 1 || exiting) return
+    const timeout = window.setTimeout(() => setExiting(true), reduced ? 0 : 260)
+    return () => window.clearTimeout(timeout)
+  }, [clampedProgress, exiting, reduced])
 
   useEffect(() => {
-    if (zooming) {
-      const timeout = window.setTimeout(() => {
-        setHidden(true)
-        onReady?.()
-      }, reduced ? 50 : 680)
-
-      return () => window.clearTimeout(timeout)
-    }
-  }, [zooming, reduced, onReady])
+    if (!exiting) return
+    const timeout = window.setTimeout(() => {
+      setHidden(true)
+      onReady?.()
+    }, reduced ? 40 : 620)
+    return () => window.clearTimeout(timeout)
+  }, [exiting, reduced, onReady])
 
   return (
     <div className={className} style={{ position: 'relative' }}>
       {children}
-
       {!hidden && (
-        <div
-          role="status"
-          aria-live="polite"
-          aria-label="Loading"
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 9999,
-            background: '#0A0A0B',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            opacity: zooming ? 0 : 1,
-            transition: reduced ? 'none' : 'opacity 500ms ease 220ms',
-            pointerEvents: zooming ? 'none' : 'auto',
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: 18,
-              transform: zooming ? 'scale(16)' : 'scale(1)',
-              transition: reduced ? 'none' : 'transform 650ms cubic-bezier(.6,0,.85,.3)',
-            }}
-          >
-            <svg width={FRAME_W} height={FRAME_H} viewBox={`0 0 ${FRAME_W} ${FRAME_H}`}>
-              <rect
-                x="1"
-                y="1"
-                width={FRAME_W - 2}
-                height={FRAME_H - 2}
-                rx="6"
-                fill="none"
-                stroke="#EDEDED"
-                strokeWidth="1.5"
-                strokeDasharray={FRAME_PERIMETER}
-                strokeDashoffset={reduced ? 0 : FRAME_PERIMETER * (1 - frameDraw)}
-              />
-              <line
-                x1="1"
-                y1="28"
-                x2={FRAME_W - 1}
-                y2="28"
-                stroke="#EDEDED"
-                strokeWidth="1"
-                opacity={reduced ? 1 : dotsIn}
-              />
-
-              {[16, 30, 44].map((cx, index) => (
-                <circle
-                  key={cx}
-                  cx={cx}
-                  cy="14"
-                  r="4"
-                  fill="#EDEDED"
-                  opacity={reduced ? 1 : dotsIn}
-                  style={{
-                    transition: reduced ? 'none' : `opacity 200ms ease ${index * 80}ms`,
-                  }}
-                />
-              ))}
-
-              <g transform="translate(20, 48)">
-                <rect
-                  y="0"
-                  width={(FRAME_W - 40) * (reduced ? 1 : lineOne)}
-                  height="8"
-                  fill="#2A2A2C"
-                />
-                <rect
-                  y="26"
-                  width={(FRAME_W - 40) * 0.72 * (reduced ? 1 : lineTwo)}
-                  height="8"
-                  fill="#2A2A2C"
-                />
-                <rect
-                  y="52"
-                  width={(FRAME_W - 40) * 0.5 * (reduced ? 1 : lineThree)}
-                  height="8"
-                  fill="#2A2A2C"
-                />
-              </g>
+        <div className={`portfolio-loader${exiting ? ' portfolio-loader--exit' : ''}${reduced ? ' portfolio-loader--reduced' : ''}`} role="status" aria-live="polite" aria-label="Loading portfolio">
+          <div className="portfolio-loader__meta"><span>SEAN QUINTIN</span><span>DESIGN / CODE / 3D</span><span>PHL · 2026</span></div>
+          <div className="portfolio-loader__stage">
+            <svg className="portfolio-loader__geometry" viewBox="0 0 420 360" aria-hidden="true">
+              <path pathLength="1" className="loader-hex loader-hex--outer" d="M210 18 366 108v144L210 342 54 252V108Z" />
+              <path pathLength="1" className="loader-hex loader-hex--inner" d="M210 66 324 132v96l-114 66L96 228v-96Z" />
+              <path pathLength="1" className="loader-cross" d="M24 180h372M210 0v360" />
+              <circle className="loader-orbit" cx="210" cy="180" r="74" />
             </svg>
-
-            <div
-              style={{
-                fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
-                fontWeight: 300,
-                fontSize: 22,
-                color: '#8A8A8D',
-                fontVariantNumeric: 'tabular-nums',
-              }}
-            >
-              {percent}
-              <span style={{ fontSize: 13 }}>%</span>
-            </div>
-
-            <div
-              style={{
-                fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
-                fontSize: 11,
-                color: '#6E6E71',
-                letterSpacing: '0.04em',
-                textTransform: 'uppercase',
-              }}
-            >
-              {clampedProgress < 1 ? label : 'Ready'}
-            </div>
+            <div className="portfolio-loader__monogram">SQ<span /></div>
+            <div className="portfolio-loader__orbit-dot" />
+            <span className="portfolio-loader__coord portfolio-loader__coord--left">01 / FORM</span>
+            <span className="portfolio-loader__coord portfolio-loader__coord--right">02 / MOTION</span>
+          </div>
+          <div className="portfolio-loader__footer">
+            <div className="portfolio-loader__caption"><span>CRAFTING DIGITAL EXPERIENCES</span><span>{String(percent).padStart(2, '0')}%</span></div>
+            <div className="portfolio-loader__track" role="progressbar" aria-label="Loading portfolio" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><span style={{ width: `${percent}%` }} /></div>
+            <div className="portfolio-loader__status"><span>{clampedProgress >= 1 ? 'READY TO EXPLORE' : label}</span><span>PLEASE WAIT</span></div>
           </div>
         </div>
       )}
@@ -234,55 +106,18 @@ export function WebsiteLoader({
 export function WebsiteLoaderDemo() {
   const [runId, setRunId] = useState(0)
   const replay = useCallback(() => setRunId((n) => n + 1), [])
-
   return (
-    <div style={{ minHeight: '100vh', background: '#0A0A0B' }}>
-      <WebsiteLoader key={runId} duration={2300}>
-        <SamplePage onReplay={replay} />
+    <div className="website-loader-demo">
+      <WebsiteLoader key={runId} duration={3000}>
+        <div className="website-loader-demo__content">
+          <p className="eyebrow">THE QUEST CONTINUES</p>
+          <h1>Hi, I’m Sean Quintin.</h1>
+          <p>The first-load animation clears away to reveal the portfolio home page.</p>
+          <button type="button" onClick={replay}>Replay the loading game</button>
+        </div>
       </WebsiteLoader>
     </div>
   )
 }
 
-function SamplePage({ onReplay }: { onReplay: () => void }) {
-  return (
-    <div
-      style={{
-        minHeight: '100vh',
-        background: '#0A0A0B',
-        color: '#EDEDED',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 24,
-        fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
-        textAlign: 'center',
-      }}
-    >
-      <div style={{ fontSize: 34, fontWeight: 600, marginBottom: 10 }}>Hi, I'm Sean Quintin</div>
-      <p style={{ color: '#8A8A8D', maxWidth: 380, marginBottom: 26, lineHeight: 1.6 }}>
-        The real page is sitting behind the frame. You just walked through the window to get here.
-      </p>
-      <button
-        type="button"
-        onClick={onReplay}
-        style={{
-          background: 'transparent',
-          border: 'none',
-          borderBottom: '1px solid #EDEDED',
-          color: '#EDEDED',
-          padding: '2px 0',
-          fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
-          fontSize: 13,
-          letterSpacing: '0.02em',
-          cursor: 'pointer',
-        }}
-      >
-        Replay loader
-      </button>
-    </div>
-  )
-}
-
-export default WebsiteLoaderDemo
+export default WebsiteLoader

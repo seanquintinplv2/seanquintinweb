@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
 
@@ -9,9 +9,6 @@ interface NavbarProps {
   onNavigate: (page: Page) => void
   theme: 'dark' | 'light'
   onToggleTheme: () => void
-  audioMuted: boolean
-  audioLevel: number
-  onToggleMute: () => void
 }
 
 const navLinks: Array<{ name: string; page: Page }> = [
@@ -36,7 +33,7 @@ function usePrefersReducedMotion() {
   return reduced
 }
 
-function Navbar({ activePage, onNavigate, theme, onToggleTheme, audioMuted, audioLevel, onToggleMute }: NavbarProps) {
+function Navbar({ activePage, onNavigate, theme, onToggleTheme }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [hideNav, setHideNav] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -101,7 +98,7 @@ function Navbar({ activePage, onNavigate, theme, onToggleTheme, audioMuted, audi
           className="flex items-center gap-2 font-display text-lg sm:text-xl lg:text-2xl font-bold tracking-widest text-text transition-colors flex-shrink-0"
         >
           <span className="hidden sm:inline">SEAN QUINTIN</span>
-          <span className="sm:hidden text-base font-bold">SQ</span>
+          <span className="sm:hidden text-base font-bold">SEAN</span>
           <motion.span 
             animate={{ scale: [1, 1.2, 1] }}
             transition={{ duration: 2, repeat: Infinity }}
@@ -179,25 +176,6 @@ function Navbar({ activePage, onNavigate, theme, onToggleTheme, audioMuted, audi
             </motion.div>
           </motion.button>
 
-          {/* Audio Toggle */}
-          <motion.button
-            type="button"
-            onClick={onToggleMute}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault()
-                onToggleMute()
-              }
-            }}
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
-            className="hidden md:inline-flex h-8 sm:h-10 min-w-[32px] sm:min-w-[44px] items-center justify-center rounded-2xl bg-surface/90 text-text transition hover:bg-primary/15 hover:text-primary shadow-sm shadow-black/20"
-            aria-label={audioMuted ? 'Unmute audio' : 'Mute audio'}
-            style={{ touchAction: 'manipulation' }}
-          >
-            <SoundBarIcon level={audioLevel} />
-          </motion.button>
-
         </div>
       </div>
 
@@ -209,9 +187,6 @@ function Navbar({ activePage, onNavigate, theme, onToggleTheme, audioMuted, audi
         onNavigate={handleNavigate}
         theme={theme}
         onToggleTheme={onToggleTheme}
-        audioMuted={audioMuted}
-        audioLevel={audioLevel}
-        onToggleMute={onToggleMute}
       />
     </motion.nav>
   )
@@ -227,9 +202,6 @@ function IslandNav({
   onNavigate,
   theme,
   onToggleTheme,
-  audioMuted,
-  audioLevel,
-  onToggleMute,
 }: {
   open: boolean
   activePage: Page
@@ -238,9 +210,6 @@ function IslandNav({
   onNavigate: (page: Page) => void
   theme: 'dark' | 'light'
   onToggleTheme: () => void
-  audioMuted: boolean
-  audioLevel: number
-  onToggleMute: () => void
 }) {
   const reduced = usePrefersReducedMotion()
   const islandRef = useRef<HTMLDivElement | null>(null)
@@ -292,16 +261,16 @@ function IslandNav({
         aria-expanded={open}
         style={{
           pointerEvents: 'auto',
-          width: open ? 220 : 150,
-          height: open ? 300 : 48,
+          width: open ? 276 : 132,
+          height: open ? 286 : 50,
           overflow: 'hidden',
-          border: '1px solid rgb(var(--color-border))',
-          borderRadius: open ? 20 : 999,
-          background: 'rgb(var(--color-bg-secondary) / 0.96)',
-          boxShadow: '0 10px 28px rgba(0,0,0,0.5)',
+          border: '1px solid rgba(var(--color-primary), 0.28)',
+          borderRadius: open ? 22 : 999,
+          background: 'linear-gradient(145deg, rgb(var(--color-bg-secondary) / 0.99), rgb(var(--color-bg) / 0.98))',
+          boxShadow: '0 18px 48px rgba(0,0,0,0.58), 0 0 0 1px rgba(255,255,255,0.025) inset',
           transition: reduced
             ? 'none'
-            : 'width 380ms cubic-bezier(.34,1.4,.4,1), height 380ms cubic-bezier(.34,1.4,.4,1), border-radius 380ms ease',
+            : 'width 380ms cubic-bezier(.2,.8,.2,1), height 380ms cubic-bezier(.2,.8,.2,1), border-radius 380ms ease',
         }}
       >
         {!open ? (
@@ -316,74 +285,53 @@ function IslandNav({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 8,
+              gap: 0,
               border: 0,
               background: 'transparent',
               color: 'rgb(var(--color-text))',
               cursor: 'pointer',
-              font: '500 14px Inter, sans-serif',
+              font: '500 10px "DM Mono", ui-monospace, monospace',
+              letterSpacing: '.12em',
             }}
           >
-            <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'rgb(var(--color-primary))' }} />
-            {navLinks.find((link) => link.page === activePage)?.name ?? 'Home'}
+            <span className="island-nav__current" style={{ display: 'block', margin: '0 auto', lineHeight: 1 }}>{navLinks.find((link) => link.page === activePage)?.name ?? 'Home'}</span>
           </button>
         ) : (
-          <ul style={{ listStyle: 'none', margin: 0, padding: 6 }}>
-            {navLinks.map((link, index) => {
-              const isActive = link.page === activePage
-              return (
-                <li key={link.name}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      close()
-                      onNavigate(link.page)
-                    }}
-                    style={{
-                      width: '100%',
-                      height: 44,
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      padding: '0 12px',
-                      border: 0,
-                      borderRadius: 12,
-                      background: isActive ? 'rgba(var(--color-text), 0.06)' : 'transparent',
-                      color: isActive ? 'rgb(var(--color-text))' : 'rgb(var(--color-text-secondary))',
-                      cursor: 'pointer',
-                      textAlign: 'left',
-                      font: `${isActive ? 600 : 400} 15px Inter, sans-serif`,
-                      opacity: open ? 1 : 0,
-                      transform: open ? 'translateY(0)' : 'translateY(6px)',
-                      transition: reduced
-                        ? 'none'
-                        : `opacity 240ms ease ${index * 40 + 100}ms, transform 240ms ease ${index * 40 + 100}ms`,
-                    }}
-                  >
-                    <span
-                      style={{
-                        width: 6,
-                        height: 6,
-                        flexShrink: 0,
-                        borderRadius: '50%',
-                        background: isActive ? 'rgb(var(--color-primary))' : 'transparent',
-                        border: isActive ? 'none' : '1px solid rgb(var(--color-border-light))',
+          <div className="island-nav__open">
+            <div className="island-nav__header">
+              <div><span>SITE INDEX</span><small>CHOOSE A PAGE</small></div>
+              <span className="island-nav__count">04 / PAGES</span>
+              <button type="button" className="island-nav__close" onClick={close} aria-label="Close navigation">×</button>
+            </div>
+            <ul className="island-nav__links">
+              {navLinks.map((link, index) => {
+                const isActive = link.page === activePage
+                return (
+                  <li key={link.name}>
+                    <button
+                      type="button"
+                      className={`island-nav__link${isActive ? ' is-active' : ''}`}
+                      aria-current={isActive ? 'page' : undefined}
+                      onClick={() => {
+                        close()
+                        onNavigate(link.page)
                       }}
-                    />
-                    {link.name}
-                  </button>
-                </li>
-              )
-            })}
-            <li style={{ display: 'flex', gap: 6, padding: '8px 6px 2px' }}>
-              <button type="button" onClick={onToggleTheme} aria-label="Toggle theme" style={islandActionStyle}>
-                {theme === 'dark' ? '☾' : '☀'}
+                      style={{ transitionDelay: reduced ? '0ms' : `${index * 35 + 60}ms` }}
+                    >
+                      <span className="island-nav__number">0{index + 1}</span>
+                      <span className="island-nav__label">{link.name}</span>
+                      <span className="island-nav__arrow" aria-hidden="true">↗</span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+            <div className="island-nav__actions">
+              <button type="button" onClick={onToggleTheme} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} aria-pressed={theme === 'light'}>
+                <span aria-hidden="true">{theme === 'dark' ? '☾' : '☼'}</span>{theme === 'dark' ? 'SWITCH TO LIGHT' : 'SWITCH TO DARK'}
               </button>
-              <button type="button" onClick={onToggleMute} aria-label={audioMuted ? 'Unmute audio' : 'Mute audio'} style={islandActionStyle}>
-                <SoundBarIcon level={audioLevel} />
-              </button>
-            </li>
-          </ul>
+            </div>
+          </div>
         )}
       </nav>
     </div>,
@@ -391,35 +339,3 @@ function IslandNav({
   )
 }
 
-const islandActionStyle: CSSProperties = {
-  flex: 1,
-  height: 32,
-  border: '1px solid rgb(var(--color-border))',
-  borderRadius: 10,
-  background: 'rgb(var(--color-surface))',
-  color: 'rgb(var(--color-text))',
-  cursor: 'pointer',
-}
-
-const SoundBarIcon = ({ level }: { level: number }) => {
-  const baseHeights = [0.26, 0.55, 0.40, 0.72]
-  const audioMuted = level === 0
-  const normalized = audioMuted ? 0.08 : Math.max(0.08, Math.min(1, level * 1.2 + 0.08))
-
-  return (
-    <span className="inline-flex items-end justify-center gap-1">
-      {baseHeights.map((base, index) => {
-        const height = Math.max(4, Math.round((base + normalized * (index + 1) * 0.18) * 20))
-        return (
-          <motion.span
-            key={index}
-            className="block w-1.5 rounded-full bg-current"
-            animate={{ height: `${height}px` }}
-            transition={{ type: 'spring', stiffness: 400, damping: 40 }}
-            style={{ opacity: audioMuted ? 0.4 : 1 }}
-          />
-        )
-      })}
-    </span>
-  )
-}

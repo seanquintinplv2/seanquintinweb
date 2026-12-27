@@ -1,3 +1,5 @@
+import type { FormEvent } from 'react'
+
 const socialLinks = [
   {
     name: 'FB',
@@ -20,6 +22,19 @@ const socialLinks = [
 ]
 
 function Contact() {
+  const openGmailCompose = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const formData = new FormData(event.currentTarget)
+    const name = String(formData.get('name') ?? '').trim()
+    const email = String(formData.get('email') ?? '').trim()
+    const subject = String(formData.get('subject') ?? '').trim()
+    const message = String(formData.get('message') ?? '').trim()
+    const body = `From: ${name}\nReply to: ${email}\n\n${message}`
+    const composeUrl = new URL('https://mail.google.com/mail/')
+    composeUrl.search = new URLSearchParams({ view: 'cm', fs: '1', to: 'seanquintindeguzman22@gmail.com', su: subject, body }).toString()
+    window.open(composeUrl.toString(), '_blank', 'noopener,noreferrer')
+  }
+
   return (
     <section id="contact" className="py-24 bg-background-secondary relative overflow-hidden">
       <div className="absolute inset-x-0 top-0 h-44 bg-[radial-gradient(circle_at_top,rgba(241,228,200,0.14),transparent_50%)]"></div>
@@ -39,14 +54,14 @@ function Contact() {
                 <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-background text-2xl">📧</span>
                 <div>
                   <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted mb-1">Email</h4>
-                  <a href="mailto:seanquintin@example.com" className="text-text hover:text-primary transition-colors">seanquintindeguzman22@gmail.com</a>
+                  <a href="mailto:seanquintindeguzman22@gmail.com" className="text-text hover:text-primary transition-colors">seanquintindeguzman22@gmail.com</a>
                 </div>
               </div>
               <div className="flex items-center gap-4 py-4 border-b border-border">
                 <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-background text-2xl">📱</span>
                 <div>
                   <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted mb-1">Phone</h4>
-                  <a href="tel:+639760519110" className="text-text hover:text-primary transition-colors">+63 9760519110</a>
+                  <a href="tel:+639244857701" className="text-text hover:text-primary transition-colors">63+ 09244857701</a>
                 </div>
               </div>
               <div className="flex items-center gap-4 py-4">
@@ -75,7 +90,7 @@ function Contact() {
           </div>
 
           <div className="rounded-[2rem] border border-border bg-surface p-8 shadow-[0_25px_70px_rgba(0,0,0,0.25)]">
-            <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
+            <form className="space-y-5" onSubmit={openGmailCompose}>
               <div>
                 <label htmlFor="name" className="block text-sm font-medium text-text mb-2">Name</label>
                 <input 
@@ -124,7 +139,7 @@ function Contact() {
                 type="submit" 
                 className="w-full rounded-3xl bg-primary px-8 py-4 text-black font-medium transition-colors duration-300 hover:bg-primary-hover"
               >
-                Send Message
+                Open Gmail to send
               </button>
             </form>
           </div>

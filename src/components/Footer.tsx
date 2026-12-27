@@ -62,7 +62,8 @@ function Footer({ onNavigate }: FooterProps) {
 
           <div>
             <h4 className="text-sm font-semibold uppercase tracking-wider text-text mb-4">Get In Touch</h4>
-            <p className="text-sm text-text-secondary mb-1">seanquintin@example.com</p>
+            <a href="mailto:seanquintindeguzman22@gmail.com" className="block text-sm text-text-secondary mb-1 hover:text-primary">seanquintindeguzman22@gmail.com</a>
+            <a href="tel:+639244857701" className="block text-sm text-text-secondary mb-1 hover:text-primary">63+ 09244857701</a>
             <p className="text-sm text-text-secondary mb-4">Philippines</p>
             {onNavigate ? (
               <button

@@ -2,6 +2,7 @@ import { featureAssets, videoAssets } from '../data/visualAssets'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import './Projects.css'
 
 type ProjectItem = {
   category: string
@@ -230,37 +231,44 @@ const archiveProjects: ProjectItem[] = [
 
 const allProjects: ProjectItem[] = [...featuredProjects, ...archiveProjects]
 
-function ProjectCard({ project, onOpen }: { project: ProjectItem, onOpen: () => void }) {
+function ProjectCard({ project, index, onOpen }: { project: ProjectItem, index: number, onOpen: () => void }) {
   return (
-    <button
+    <motion.button
       type="button"
       onClick={onOpen}
-      className="group overflow-hidden rounded-[1.75rem] border border-border bg-background-tertiary text-left transition-all duration-200 hover:-translate-y-1 hover:border-primary"
+      className={`project-card project-card--${project.size}`}
+      whileHover={{ y: -5 }}
+      transition={{ duration: 0.22, ease: 'easeOut' }}
+      aria-label={`View ${project.title} project details`}
     >
-      <div className="h-52 overflow-hidden bg-black/5">
+      <div className="project-card__image">
         {project.type === 'video' ? (
-          <video className="h-full w-full object-cover" src={project.src} muted loop playsInline />
+          <video className="project-card__media" src={project.src} muted loop autoPlay playsInline />
         ) : (
-          <img className="h-full w-full object-cover" src={project.src} alt={project.title} />
+          <img className="project-card__media" src={project.src} alt={project.title} loading={index > 2 ? 'lazy' : 'eager'} />
         )}
+        <span className="project-card__shade" />
+        <span className="project-card__category">{project.category.trim()}</span>
+        <span className="project-card__number">{String(index + 1).padStart(2, '0')} / {String(allProjects.length).padStart(2, '0')}</span>
+        <span className="project-card__open" aria-hidden="true">↗</span>
+        <span className="project-card__view">VIEW PROJECT</span>
       </div>
-      <div className="p-5 space-y-3">
-        <p className="text-xs uppercase tracking-[0.28em] text-primary/80">{project.category}</p>
-        <h3 className="text-xl font-semibold text-text">{project.title}</h3>
-        <p className="text-sm text-text-secondary leading-relaxed">{project.description}</p>
-        <div className="flex flex-wrap gap-2 pt-2">
+      <div className="project-card__body">
+        <div className="project-card__title-row"><h3>{project.title}</h3><span aria-hidden="true">↗</span></div>
+        <p className="project-card__description">{project.description}</p>
+        <div className="project-card__tags">
           {project.tags.map((tag, idx) => (
-            <span key={idx} className="rounded-full bg-background-secondary px-3 py-1 text-xs text-text-secondary">
+            <span key={idx}>
               {tag}
             </span>
           ))}
         </div>
       </div>
-    </button>
+    </motion.button>
   )
 }
 
-function ProjectModal({ project, onClose, onNext, onPrev }: { project: ProjectItem | null, onClose: () => void, onNext: () => void, onPrev: () => void }) {
+function ProjectModal({ project, index, total, onClose, onNext, onPrev }: { project: ProjectItem | null, index: number, total: number, onClose: () => void, onNext: () => void, onPrev: () => void }) {
   const touchX = useRef<number | null>(null)
   const contentRef = useRef<HTMLDivElement | null>(null)
 
@@ -359,7 +367,7 @@ function ProjectModal({ project, onClose, onNext, onPrev }: { project: ProjectIt
           </div>
 
           <div className="pm-info" ref={contentRef}>
-            <span className="pm-kind">{project.category}</span>
+            <div className="pm-topline"><span className="pm-kind">{project.category.trim()}</span><span className="pm-counter">PROJECT {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</span></div>
             <h2 id="pm-title">{project.title}</h2>
             <p className="pm-desc">{project.description}</p>
             <div className="pm-chips">
@@ -400,11 +408,11 @@ const projectModalStyles = `
   @import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=DM+Sans:wght@400;500;600&display=swap");
 
   .pm-overlay {
-    --sheet: #151310;
-    --edge: #2b2720;
-    --text: #f4efe6;
-    --muted: #a9a294;
-    --gold: #d2ab62;
+    --sheet: rgb(var(--color-bg-secondary));
+    --edge: rgb(var(--color-border));
+    --text: rgb(var(--color-text));
+    --muted: rgb(var(--color-text-secondary));
+    --gold: rgb(var(--color-primary));
     --serif: "Fraunces", Georgia, serif;
     --sans: "DM Sans", system-ui, sans-serif;
     position: fixed;
@@ -413,7 +421,9 @@ const projectModalStyles = `
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(0, 0, 0, 0.72);
+    padding: 24px;
+    background: radial-gradient(ellipse at center, rgba(201, 173, 112, .09), transparent 48%), rgba(0, 0, 0, .8);
+    backdrop-filter: blur(10px);
     font-family: var(--sans);
   }
 
@@ -424,15 +434,17 @@ const projectModalStyles = `
 
   .pm-sheet {
     width: 100%;
-    max-width: 440px;
-    max-height: 94vh;
+    max-width: 520px;
+    max-height: 94dvh;
     overflow-y: auto;
-    padding: 10px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+    padding: 10px 14px calc(16px + env(safe-area-inset-bottom, 0px));
     border: 1px solid var(--edge);
-    border-bottom: 0;
-    border-radius: 28px 28px 0 0;
-    background: var(--sheet);
+    border-radius: 24px;
+    background: linear-gradient(145deg, rgb(var(--color-bg-tertiary)), var(--sheet) 44%);
     color: var(--text);
+    box-shadow: 0 34px 100px rgba(0, 0, 0, .58), 0 0 0 1px rgba(201, 173, 112, .04) inset;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(201, 173, 112, .4) transparent;
   }
 
   .pm-grip {
@@ -447,8 +459,9 @@ const projectModalStyles = `
     position: relative;
     overflow: hidden;
     aspect-ratio: 16 / 9;
-    border-radius: 18px;
-    background: linear-gradient(135deg, #2a2118, #0f0d0a);
+    border: 1px solid rgba(255, 255, 255, .07);
+    border-radius: 17px;
+    background: linear-gradient(135deg, rgb(var(--color-bg-tertiary)), rgb(var(--color-surface)));
     touch-action: pan-y;
   }
 
@@ -457,15 +470,16 @@ const projectModalStyles = `
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    background: rgb(var(--color-bg));
   }
 
   .pm-close {
     position: absolute;
     top: 10px;
     right: 10px;
-    width: 30px;
-    height: 30px;
+    width: 40px;
+    height: 40px;
     display: grid;
     place-items: center;
     border: 0;
@@ -477,8 +491,11 @@ const projectModalStyles = `
   }
 
   .pm-info {
-    padding: 16px 6px 4px;
+    padding: 17px 6px 4px;
   }
+
+  .pm-topline { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .pm-counter { color: #7f7a70; font: 8px "DM Mono", ui-monospace, monospace; letter-spacing: .12em; white-space: nowrap; }
 
   .pm-kind {
     display: inline-flex;
@@ -497,9 +514,9 @@ const projectModalStyles = `
   }
 
   .pm-info h2 {
-    margin: 8px 0 10px;
-    font: 600 30px/1.1 var(--serif);
-    letter-spacing: -0.01em;
+    margin: 13px 0 11px;
+    font: 600 clamp(30px, 6vw, 39px)/1.02 var(--serif);
+    letter-spacing: -0.035em;
   }
 
   .pm-desc {
@@ -518,8 +535,8 @@ const projectModalStyles = `
   .pm-chip {
     padding: 6px 10px;
     border: 1px solid var(--edge);
-    border-radius: 8px;
-    background: #1d1a15;
+    border-radius: 999px;
+    background: rgb(var(--color-surface));
     font-size: 12px;
   }
 
@@ -527,7 +544,7 @@ const projectModalStyles = `
     display: grid;
     grid-template-columns: 46px 1fr 46px;
     gap: 8px;
-    margin-top: 18px;
+    margin-top: 19px;
   }
 
   .pm-round {
@@ -537,7 +554,7 @@ const projectModalStyles = `
     place-items: center;
     border: 1px solid var(--edge);
     border-radius: 50%;
-    background: #1d1a15;
+    background: rgb(var(--color-surface));
     color: var(--text);
     cursor: pointer;
     transition: border-color 0.15s, color 0.15s, transform 0.15s;
@@ -563,7 +580,10 @@ const projectModalStyles = `
     color: #1b1407;
     font: 600 14px var(--sans);
     text-decoration: none;
+    transition: filter .2s ease, transform .2s ease;
   }
+
+  .pm-visit:hover { filter: brightness(1.08); transform: translateY(-1px); }
 
   .pm-visit-disabled {
     align-items: center;
@@ -606,21 +626,37 @@ const projectModalStyles = `
     stroke-linejoin: round;
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 900px) {
     .pm-overlay {
       align-items: center;
     }
 
     .pm-sheet {
-      max-width: 480px;
-      padding: 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+      column-gap: 28px;
+      width: min(1040px, 100%);
+      height: min(700px, 88dvh);
+      max-width: none;
+      max-height: 88dvh;
+      padding: 20px;
       border: 1px solid var(--edge);
-      border-radius: 28px;
+      border-radius: 25px;
+      overflow: hidden;
     }
 
     .pm-grip {
       display: none;
     }
+
+    .pm-shot { grid-column: 1; grid-row: 1 / 3; height: 100%; min-height: 0; aspect-ratio: auto; border-radius: 18px; }
+    .pm-info { grid-column: 2; grid-row: 1; align-self: center; overflow-y: auto; padding: 22px 4px 14px 0; }
+    .pm-dock { grid-column: 2; grid-row: 2; margin: 10px 0 2px; }
+    .pm-round { width: 42px; height: 42px; }
+    .pm-dock { grid-template-columns: 42px minmax(0, 1fr) 42px; gap: 7px; }
+    .pm-visit { height: 42px; padding-left: 15px; font-size: 12px; }
+    .pm-knob { width: 34px; height: 34px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -638,7 +674,17 @@ type ProjectsProps = {
 
 function Projects(_props: ProjectsProps): JSX.Element {
   const [selectedProjectIndex, setSelectedProjectIndex] = useState<number | null>(null)
+  const [activeFilter, setActiveFilter] = useState('All work')
   const selectedProject = selectedProjectIndex !== null ? allProjects[selectedProjectIndex] : null
+  const filters = ['All work', 'Websites', '3D', 'Game assets', 'Motion', 'Character art']
+  const visibleProjects = allProjects.filter((project) => {
+    if (activeFilter === 'All work') return true
+    if (activeFilter === 'Websites') return project.category.toLowerCase().includes('website')
+    if (activeFilter === '3D') return project.category.toLowerCase() === '3d'
+    if (activeFilter === 'Game assets') return project.category.toLowerCase() === 'game assets'
+    if (activeFilter === 'Motion') return project.type === 'video'
+    return /character|face/i.test(project.category)
+  })
 
   const handleOpenProject = (index: number) => {
     setSelectedProjectIndex(index)
@@ -657,27 +703,46 @@ function Projects(_props: ProjectsProps): JSX.Element {
   }
 
   return (
-    <section id="projects" className="py-24 bg-background-secondary">
-      <div className="relative z-10 max-w-7xl mx-auto px-6">
-        <div className="mb-14 text-center">
-          <p className="text-sm uppercase tracking-[0.28em] text-primary/80 mb-4">Portfolio</p>
-          <h2 className="text-4xl md:text-5xl font-display font-bold mb-4 text-text">Projects</h2>
-          <p className="mx-auto max-w-2xl text-base text-text-secondary">
-            Simple project cards with a clean modal layout. Edit the content and styles directly here.
-          </p>
+    <section id="projects" className="projects-page">
+      <div className="projects-shell">
+        <header className="projects-heading">
+          <div className="projects-heading__copy">
+            <p className="projects-eyebrow"><span /> SELECTED WORK / 2026</p>
+            <h2>Ideas, made<br /><em>visible.</em></h2>
+            <p className="projects-intro">A collection of web interfaces, 3D studies, game assets, and motion work.</p>
+          </div>
+          <div className="projects-heading__index" aria-label={`${allProjects.length} projects`}>
+            <span>PROJECT INDEX</span><strong>{String(allProjects.length).padStart(2, '0')}</strong><small>PIECES IN THIS COLLECTION</small>
+          </div>
+        </header>
+
+        <div className="projects-toolbar">
+          <div className="projects-filters" role="group" aria-label="Filter projects by category">
+            {filters.map((filter) => (
+              <button type="button" key={filter} className={activeFilter === filter ? 'projects-filter is-active' : 'projects-filter'} aria-pressed={activeFilter === filter} onClick={() => setActiveFilter(filter)}>
+                {filter}<span>{filter === 'All work' ? allProjects.length : allProjects.filter((project) => filter === 'Websites' ? project.category.toLowerCase().includes('website') : filter === '3D' ? project.category.toLowerCase() === '3d' : filter === 'Game assets' ? project.category.toLowerCase() === 'game assets' : filter === 'Motion' ? project.type === 'video' : /character|face/i.test(project.category)).length}</span>
+              </button>
+            ))}
+          </div>
+          <p className="projects-result-count">SHOWING {String(visibleProjects.length).padStart(2, '0')} / {String(allProjects.length).padStart(2, '0')}</p>
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-          {allProjects.map((project, index) => (
-            <ProjectCard key={index} project={project} onOpen={() => handleOpenProject(index)} />
-          ))}
-        </div>
+        <motion.div layout className="projects-grid">
+          <AnimatePresence mode="popLayout">
+            {visibleProjects.map((project) => {
+              const index = allProjects.indexOf(project)
+              return <ProjectCard key={project.title} index={index} project={project} onOpen={() => handleOpenProject(index)} />
+            })}
+          </AnimatePresence>
+        </motion.div>
       </div>
 
       <AnimatePresence>
         {selectedProjectIndex !== null && (
           <ProjectModal
             project={selectedProject}
+            index={selectedProjectIndex ?? 0}
+            total={allProjects.length}
             onClose={() => setSelectedProjectIndex(null)}
             onNext={handleNextProject}
             onPrev={handlePrevProject}

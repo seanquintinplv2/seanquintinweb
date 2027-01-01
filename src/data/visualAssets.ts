@@ -55,7 +55,7 @@ export const contactDecor = [
 // visualAssets have been moved into `src/components/Projects.tsx` for easier editing
 
 export const resumeAsset = {
-  preview: new URL('../../assets/DE GUZMAN, SEAN QUINTIN_Resume.jpg', import.meta.url).href,
+  preview: new URL('../../assets/Sean Quintin De Guzman resume-preview-page-1.jpg', import.meta.url).href,
   pdf: new URL('../../assets/Sean Quintin De Guzman resume.pdf', import.meta.url).href,
 }
 

@@ -681,14 +681,6 @@
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.34);
 }
 
-.sq-resume__page iframe {
-  display: block;
-  width: min(100%, 760px);
-  height: min(70vh, 760px);
-  border: 0;
-  background: #f6f5f1;
-}
-
 .sq-resume__page > span {
   position: absolute;
   right: clamp(24px, 4vw, 44px);
@@ -873,14 +865,6 @@
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.34);
 }
 
-.sq-resume-dialog__document iframe {
-  display: block;
-  width: min(100%, 900px);
-  height: max(72vh, 620px);
-  border: 0;
-  background: #f6f5f1;
-}
-
 @media (max-width: 980px) {
   .sq-about__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1040,12 +1024,6 @@
   .sq-resume__page img {
     max-height: 600px;
   }
-
-  .sq-resume__page iframe {
-    width: 100%;
-    height: calc(129.4vw - 87.992px);
-  }
-  .sq-resume-dialog__document iframe { height: 70vh; }
 
   .sq-card--closing {
     min-height: 0;

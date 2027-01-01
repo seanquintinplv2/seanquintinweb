@@ -56,6 +56,6 @@ export const contactDecor = [
 
 export const resumeAsset = {
   preview: new URL('../../assets/DE GUZMAN, SEAN QUINTIN_Resume.jpg', import.meta.url).href,
-  pdf: new URL('../../assets/Sean-Quintin-De-Guzman-Resume-2026.pdf', import.meta.url).href,
+  pdf: new URL('../../assets/Sean Quintin De Guzman resume.pdf', import.meta.url).href,
 }
 

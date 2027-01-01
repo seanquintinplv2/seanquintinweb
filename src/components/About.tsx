@@ -254,7 +254,7 @@ function About({ onNavigate }: AboutProps) {
               <div>
                 <span className="sq-eyebrow">06 / THE DOCUMENT</span>
                 <h2 id="sq-resume-title">A closer look at my résumé.</h2>
-                <p>The original two-page résumé, presented as a document and ready to view or download.</p>
+                <p>The original résumé, presented as a document and ready to view or download.</p>
               </div>
               <div className="sq-resume__actions">
                 <button
@@ -273,10 +273,10 @@ function About({ onNavigate }: AboutProps) {
             <div className="sq-resume__viewer">
               <div className="sq-resume__viewer-bar">
                 <span><span className="sq-resume__viewer-dot" /> DOCUMENT PREVIEW</span>
-                <span>PDF · 2 PAGES</span>
+                <span>PDF · 1 PAGE</span>
               </div>
               <div className="sq-resume__page">
-                <iframe src={`${resumeAsset.pdf}#toolbar=0&navpanes=0&view=FitH`} title="Sean Quintin De Guzman's current résumé" />
+                <img src={resumeAsset.preview} alt="Preview of Sean Quintin De Guzman's résumé" />
                 <span>PDF / CURRENT</span>
               </div>
             </div>
@@ -331,7 +331,7 @@ function About({ onNavigate }: AboutProps) {
                 </div>
               </header>
               <div className="sq-resume-dialog__document" role="document" aria-label="Current résumé PDF">
-                <iframe src={resumeAsset.pdf} title="Sean Quintin De Guzman's résumé PDF" />
+                <img src={resumeAsset.preview} alt="Sean Quintin De Guzman's résumé" />
               </div>
             </div>
           </dialog>
